@@ -1,0 +1,164 @@
+public class Student {
+    private int id;
+    private String name;
+    private double marks;
+
+    public Student(int id, String name, double marks) {
+        this.id = id;
+        this.name = name;
+        this.marks = marks;
+    }
+
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public double getMarks() { return marks; }
+
+    @Override
+    public String toString() {
+        return id + " - " + name + " - " + marks;
+    }
+}
+import java.util.*;
+
+public class StudentManager {
+    private List<Student> students = new ArrayList<>();
+    private Map<Integer, Student> studentMap = new HashMap<>();
+
+    // Add new student
+    public void addStudent(Student s) {
+        students.add(s);
+        studentMap.put(s.getId(), s);
+        System.out.println("✅ Added: " + s);
+    }
+
+    // Display all students
+    public void displayAll() {
+        System.out.println("\n=== All Students ===");
+        for (Student s : students)
+            System.out.println(s);
+    }
+
+    // Search by ID using HashMap
+    public void searchById(int id) {
+        Student s = studentMap.get(id);
+        if (s != null)
+            System.out.println("🔍 Found: " + s);
+        else
+            System.out.println("❌ Student not found!");
+    }
+
+    // Sort students by marks
+    public void sortByMarks() {
+        students.sort(Comparator.comparingDouble(Student::getMarks).reversed());
+        System.out.println("\n✅ Sorted by marks (Descending):");
+        for (Student s : students)
+            System.out.println(s);
+    }
+
+    public List<Student> getStudents() {
+        return students;
+    }
+}
+import java.util.*;
+
+public class SortThread extends Thread {
+    private List<Student> studentList;
+
+    public SortThread(List<Student> studentList) {
+        this.studentList = studentList;
+    }
+
+    @Override
+    public void run() {
+        System.out.println("\n[Thread] Sorting students...");
+        Collections.sort(studentList, Comparator.comparingDouble(Student::getMarks).reversed());
+        try {
+            Thread.sleep(1000); // simulate delay
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        System.out.println("[Thread] Sorting complete!");
+    }
+}
+import java.util.List;
+
+public class StatsThread extends Thread {
+    private List<Student> studentList;
+
+    public StatsThread(List<Student> studentList) {
+        this.studentList = studentList;
+    }
+
+    @Override
+    public void run() {
+        System.out.println("\n[Thread] Calculating statistics...");
+        double total = 0;
+        double max = Double.MIN_VALUE;
+        double min = Double.MAX_VALUE;
+
+        for (Student s : studentList) {
+            total += s.getMarks();
+            max = Math.max(max, s.getMarks());
+            min = Math.min(min, s.getMarks());
+        }
+
+        double avg = total / studentList.size();
+        try {
+            Thread.sleep(800); // simulate computation
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        System.out.println("[Thread] Stats: Avg=" + avg + ", Max=" + max + ", Min=" + min);
+    }
+}
+import java.util.Scanner;
+
+public class MainApp {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        StudentManager manager = new StudentManager();
+
+        while (true) {
+            System.out.println("\n===== STUDENT DATA MANAGEMENT =====");
+            System.out.println("1. Add Student");
+            System.out.println("2. View Students");
+            System.out.println("3. Search by ID");
+            System.out.println("4. Sort by Marks (Thread)");
+            System.out.println("5. Calculate Stats (Thread)");
+            System.out.println("6. Exit");
+            System.out.print("Enter choice: ");
+            int ch = sc.nextInt();
+
+            switch (ch) {
+                case 1 -> {
+                    System.out.print("Enter ID: ");
+                    int id = sc.nextInt();
+                    System.out.print("Enter Name: ");
+                    String name = sc.next();
+                    System.out.print("Enter Marks: ");
+                    double marks = sc.nextDouble();
+                    manager.addStudent(new Student(id, name, marks));
+                }
+                case 2 -> manager.displayAll();
+                case 3 -> {
+                    System.out.print("Enter ID to search: ");
+                    int id = sc.nextInt();
+                    manager.searchById(id);
+                }
+                case 4 -> {
+                    SortThread sortThread = new SortThread(manager.getStudents());
+                    sortThread.start();
+                }
+                case 5 -> {
+                    StatsThread statsThread = new StatsThread(manager.getStudents());
+                    statsThread.start();
+                }
+                case 6 -> {
+                    System.out.println("Exiting...");
+                    System.exit(0);
+                }
+                default -> System.out.println("❌ Invalid choice!");
+            }
+        }
+    }
+}
